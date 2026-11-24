@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/alastria/isbe-identity-schemas-repository/main/use-cases/isbe/pilot/rea/rea-schema.json",
+  "title": "ISBE REA Credential (W3C VC-DM 2.0) · v0.2",
+  "description": "Credencial de inscripción en el REA emitida en ISBE en formato W3C VC-DM 2.0. Extiende ISBE Domain Attestation. El estado (activa, revocada, suspendida) va en credentialStatus. El origen de los atributos se declara en evidence. Propuesta v0.2. Esquema autocontenido para su registro: el núcleo de atributos va en $defs y la única referencia externa (ISBE Domain Attestation) está fijada a un commit.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://raw.githubusercontent.com/alastria/isbe-identity-schemas-repository/main/commons/isbe-domain-credential-schema.json"
+    },
+    {
+      "properties": {
+        "type": {
+          "description": "Cadena de tipos. Incluye el dominio de preproducción (ISBE-PRE, valor provisional hasta que ISBE lo confirme) y el tipo propio ReaCredential.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "contains": {
+            "const": "ReaCredential"
+          },
+          "minItems": 5
+        },
+        "credentialSubject": {
+          "type": "object",
+          "$ref": "#/$defs/reaClaims"
+        },
+        "credentialStatus": {
+          "description": "BitstringStatusList de 2 bits: 0x0 activa, 0x1 revocada, 0x2 suspendida.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "BitstringStatusListEntry"
+            },
+            "statusPurpose": {
+              "const": "message"
+            },
+            "statusSize": {
+              "const": 2
+            }
+          },
+          "required": [
+            "type",
+            "statusListCredential",
+            "statusListIndex",
+            "statusPurpose"
+          ]
+        },
+        "evidence": {
+          "description": "Origen de los atributos (trazabilidad exigida por el contrato). No incluye el CSV ni el localizador del certificado, que permitirían recuperar un documento con datos personales del solicitante; esos quedan en el registro de auditoría del emisor.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "array",
+                "contains": {
+                  "const": "ReaAttributeSource"
+                }
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "DGT",
+                  "REA-CERTIFICATE",
+                  "REA-PUBLIC-LOOKUP",
+                  "MANUAL-ENTRY"
+                ],
+                "description": "DGT: fuente auténtica integrada. REA-CERTIFICATE: certificado de inscripción firmado, validado automáticamente. REA-PUBLIC-LOOKUP: consulta pública del REA. MANUAL-ENTRY: carga manual por operador autorizado."
+              },
+              "sourceDate": {
+                "type": "string",
+                "format": "date",
+                "description": "Fecha del documento o de la consulta de origen."
+              },
+              "documentDigest": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{43}$",
+                "description": "SHA-256 (base64url) del documento de origen, cuando lo hay."
+              }
+            },
+            "required": [
+              "type",
+              "source",
+              "sourceDate"
+            ]
+          }
+        }
+      },
+      "required": [
+        "credentialSubject",
+        "credentialStatus",
+        "validFrom",
+        "validUntil",
+        "evidence"
+      ]
+    }
+  ],
+  "$defs": {
+    "reaClaims": {
+      "title": "Atributos de la credencial REA (núcleo independiente del formato)",
+      "description": "Atributos de inscripción en el Registro de Empresas Acreditadas (Ley 32/2006, RD 1109/2007). Núcleo común: en W3C VC-DM 2.0 es el credentialSubject y en SD-JWT VC los claims de primer nivel. Adaptado al REA de la Comunidad de Madrid (Decreto 91/2008, impreso 1113F1) y alineado con los datos que publican la consulta pública del REA y el certificado de inscripción. Propuesta v0.2 para contraste con la Dirección General de Trabajo de la Comunidad de Madrid.",
+      "type": "object",
+      "properties": {
+        "reaNumber": {
+          "description": "Número de inscripción REA tal como lo publica el registro: tres bloques separados por barras (NN/NN/NNNNNNN). En los ejemplos observados, el primer bloque corresponde a la autoridad laboral, el segundo a la provincia y el tercero al número de orden (pendiente de confirmar con la DGT). Los certificados antiguos de la Comunidad de Madrid usan guiones; se normaliza a barras.",
+          "type": "string",
+          "pattern": "^[0-9]{2}/[0-9]{2}/[0-9]{7}$"
+        },
+        "legalName": {
+          "description": "Nombre o razón social (art. 4.1.a).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "holderType": {
+          "description": "Tipo de titular según el impreso 1113F1: persona jurídica o persona física (empresario autónomo con trabajadores). En persona física, el identificador es un dato personal (RGPD).",
+          "type": "string",
+          "enum": [
+            "legalPerson",
+            "naturalPerson"
+          ]
+        },
+        "taxIdType": {
+          "description": "Tipo de identificador con el vocabulario del propio REA: CIF (persona jurídica; legalmente es su NIF), NIF o NIE (autónomo) e IED (identificador de empresa desplazada).",
+          "type": "string",
+          "enum": [
+            "CIF",
+            "NIF",
+            "NIE",
+            "IED"
+          ]
+        },
+        "taxId": {
+          "description": "Identificador de la empresa (art. 4.1.c), normalizado: mayúsculas, sin espacios, guiones ni prefijo de país.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "euid": {
+          "description": "European Unique Identifier (BRIS), cuando exista.",
+          "type": "string",
+          "maxLength": 60
+        },
+        "registeredAddress": {
+          "description": "Domicilio social (art. 4.1.b), con la estructura de la consulta pública del REA.",
+          "type": "object",
+          "properties": {
+            "streetAddress": {
+              "description": "Vía, número y, si constan, portal, piso y puerta.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250
+            },
+            "locality": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "postalCode": {
+              "type": "string",
+              "pattern": "^[0-9]{5}$"
+            },
+            "province": {
+              "description": "Provincia, tal como figura en el registro.",
+              "type": "string",
+              "maxLength": 100
+            },
+            "region": {
+              "description": "Código ISO 3166-2 de la comunidad autónoma del registro («Autonomía»). Comunidad de Madrid: ES-MD.",
+              "type": "string",
+              "pattern": "^ES-[A-Z]{1,2}$",
+              "default": "ES-MD"
+            },
+            "country": {
+              "description": "Código ISO 3166-1 alfa-2.",
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            }
+          },
+          "required": [
+            "streetAddress",
+            "locality",
+            "country"
+          ],
+          "additionalProperties": false
+        },
+        "activities": {
+          "description": "Actividades según CNAE (art. 4.1.e). La consulta pública y el certificado muestran la actividad principal; el código va siempre con su versión.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "cnaeCode": {
+                "type": "string",
+                "pattern": "^[0-9]{2,4}$"
+              },
+              "cnaeVersion": {
+                "type": "string",
+                "enum": [
+                  "CNAE-2009",
+                  "CNAE-2025"
+                ],
+                "default": "CNAE-2009"
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 250
+              },
+              "primary": {
+                "description": "Actividad principal.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "cnaeCode",
+              "cnaeVersion"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "activityDescription": {
+          "description": "Descripción de la actividad en obras de construcción (impreso 1113F1, apdo. 6.2).",
+          "type": "string",
+          "maxLength": 1000
+        },
+        "registrationDate": {
+          "description": "Fecha de inscripción («inscrita desde el…» en el certificado).",
+          "type": "string",
+          "format": "date"
+        },
+        "lastRenewalDate": {
+          "description": "Fecha de la última renovación, si la hubo (art. 6.1). No figura en la consulta pública ni en el certificado.",
+          "type": "string",
+          "format": "date"
+        },
+        "expiryDate": {
+          "description": "Fecha de caducidad de la inscripción (art. 6.1). Opcional: no figura en la consulta pública ni en el certificado; se incluye cuando la facilite la DGT. La vigencia efectiva la expresa la lista de estado.",
+          "type": "string",
+          "format": "date"
+        },
+        "issuingAuthority": {
+          "description": "Autoridad laboral que certifica la inscripción («LA AUTORIDAD LABORAL DE…»).",
+          "type": "object",
+          "properties": {
+            "code": {
+              "description": "Código de la autoridad laboral; coincide con el primer bloque de reaNumber.",
+              "type": "string",
+              "pattern": "^[0-9]{2}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 250
+            }
+          },
+          "required": [
+            "code",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "reaNumber",
+        "legalName",
+        "holderType",
+        "taxIdType",
+        "taxId",
+        "registeredAddress",
+        "activities",
+        "registrationDate",
+        "issuingAuthority"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "taxIdType": {
+                "const": "CIF"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "taxId": {
+                "pattern": "^[ABCDEFGHJNPQRSUVW][0-9]{7}[0-9A-J]$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "taxIdType": {
+                "const": "NIF"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "taxId": {
+                "pattern": "^[0-9]{8}[A-Z]$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "taxIdType": {
+                "const": "NIE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "taxId": {
+                "pattern": "^[XYZ][0-9]{7}[A-Z]$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reaNumber": {
+                "type": "string"
+              },
+              "issuingAuthority": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "reaNumber",
+              "issuingAuthority"
+            ]
+          },
+          "then": {
+            "description": "La coherencia entre el primer bloque de reaNumber e issuingAuthority.code se comprueba en el emisor (JSON Schema no compara campos entre sí)."
+          }
+        }
+      ]
+    }
+  }
+}
