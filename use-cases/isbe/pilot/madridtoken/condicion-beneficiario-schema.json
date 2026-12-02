@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/alastria/isbe-identity-schemas-repository/main/use-cases/vottun/madridtoken/condicion-beneficiario-schema.json",
+  "title": "MadridToken · Condición de beneficiario",
+  "description": "Modelo objetivo del pliego 3.3: acredita que el titular es beneficiario de un programa de ayuda, para llevarla a una wallet propia cuando el ecosistema lo permita. La vigencia va en validFrom y validUntil. Sin datos personales ni motivo de la ayuda.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://raw.githubusercontent.com/alastria/isbe-identity-schemas-repository/main/commons/isbe-domain-credential-schema.json"
+    },
+    {
+      "properties": {
+        "type": {
+          "description": "Cadena de tipos: la del dominio de ISBE, el dominio de MadridToken y esta credencial",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "allOf": [
+            {
+              "contains": {
+                "const": "MadridTokenDomain"
+              }
+            },
+            {
+              "contains": {
+                "const": "MadridTokenBeneficiaryCredential"
+              }
+            }
+          ]
+        },
+        "credentialSubject": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "DID del beneficiario, sin relación con su identidad",
+              "type": "string",
+              "pattern": "^did:[a-z0-9]+:.+$"
+            },
+            "aidProgram": {
+              "description": "Identificador del programa de ayuda en el municipio. Genérico: nunca indica el motivo de la ayuda ni la situación de la familia",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          },
+          "required": [
+            "id",
+            "aidProgram"
+          ],
+          "additionalProperties": false
+        },
+        "credentialStatus": {
+          "description": "Estado de la credencial sin exponer al titular (Bitstring Status List, INF1050)",
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "BitstringStatusListEntry"
+            },
+            "statusPurpose": {
+              "enum": [
+                "revocation",
+                "suspension"
+              ]
+            },
+            "statusListIndex": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            },
+            "statusListCredential": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "required": [
+            "type",
+            "statusPurpose",
+            "statusListIndex",
+            "statusListCredential"
+          ]
+        }
+      },
+      "required": [
+        "credentialStatus"
+      ]
+    }
+  ]
+}
