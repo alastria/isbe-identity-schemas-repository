@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/alastria/isbe-identity-schemas-repository/main/use-cases/isbe/playground/playground-schema.json",
+  "title": "ISBE Playground Credential (W3C VC-DM 2.0) · v0.1",
+  "description": "Credencial de prueba del playground del Trust Framework de ISBE. Solo para PRE. Extiende ISBE Domain Attestation y no contiene datos personales reales.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://raw.githubusercontent.com/alastria/isbe-identity-schemas-repository/main/commons/isbe-domain-credential-schema.json"
+    },
+    {
+      "properties": {
+        "type": {
+          "type": "array",
+          "items": { "type": "string" },
+          "contains": { "const": "IsbePlaygroundCredential" },
+          "minItems": 5
+        },
+        "credentialSubject": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "DID del titular (did:key o did:jwk de la wallet).",
+              "type": "string",
+              "pattern": "^did:(key|jwk):"
+            },
+            "alias": {
+              "description": "Nombre de prueba elegido por quien usa el playground. No debe ser un dato personal real.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "ejercicio": {
+              "description": "Paso del recorrido que acredita la credencial.",
+              "type": "string",
+              "enum": ["emision", "verificacion", "recorrido-completo"]
+            },
+            "fecha": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": ["id", "alias", "ejercicio"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["credentialSubject"]
+    }
+  ]
+}

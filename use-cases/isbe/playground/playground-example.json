@@ -1,0 +1,30 @@
+{
+  "@context": ["https://www.w3.org/ns/credentials/v2"],
+  "id": "urn:uuid:3c6b0f2e-6f1d-4a39-9a7e-5d0b8f1c2a10",
+  "type": [
+    "VerifiableCredential",
+    "IsbeAttestation",
+    "IsbeDomainCredential",
+    "IsbePlaygroundDomain",
+    "IsbePlaygroundCredential"
+  ],
+  "issuer": "did:isbe:uc-pre:z1EjemploEmisorDelPlayground",
+  "validFrom": "2026-01-01T00:00:00Z",
+  "validUntil": "2026-12-31T23:59:59Z",
+  "credentialSchema": {
+    "id": "https://raw.githubusercontent.com/alastria/isbe-identity-schemas-repository/main/use-cases/isbe/playground/playground-schema.json",
+    "type": "FullJsonSchemaValidator2021"
+  },
+  "termsOfUse": [
+    {
+      "type": "IsbeIssuanceCertificate",
+      "id": "https://tir.pre.portal.redisbe.com/trusted-issuers-registry/v1/issuers/did:isbe:uc-pre:z1EjemploEmisorDelPlayground/attributes/0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "credentialSubject": {
+    "id": "did:key:z2dmzD81cgPx8Vki7JbuuMmFYrWPgYoytykUZ3eyqht1j9KbrT26NfdXCnqpHmcCRE776SNgHo7wqMBgg1Eu4xFu7g6RV3HocbN8wufpQ9LDR4oX3m5AJ9fJ13dDEwB4mjsaCunf5CHF6Tkr37ZGQaibc48k2xh5dJyPjg3BW4BQqCaZsJ",
+    "alias": "Probador",
+    "ejercicio": "recorrido-completo",
+    "fecha": "2026-11-28"
+  }
+}
